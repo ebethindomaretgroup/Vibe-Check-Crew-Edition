@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibe Check: Crew Edition</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--p:#7c5cff;--pk:#ff6fb5;--mt:#2ee6a6;--yl:#ffd25e;--bg:#fdf6ff;--ink:#2a2347;--card:#fff}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,#ffe3f3,#dff4ff 55%,#e6ffe9);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;font-size:clamp(14px,2.2vw,16px)}
+.scr{display:none;flex:1;padding:clamp(12px,3vw,28px);width:100%;max-width:960px;margin:0 auto;flex-direction:column;gap:14px;animation:in .4s}
+.scr.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:22px;padding:clamp(14px,3vw,24px);box-shadow:0 8px 0 rgba(124,92,255,.15),0 14px 30px rgba(124,92,255,.12)}
+h1{font-size:clamp(1.8rem,7vw,3.2rem);line-height:1.05;background:linear-gradient(90deg,var(--p),var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(1.1rem,3.5vw,1.5rem)}
+.banner{text-align:center;transform:rotate(-2deg);padding:20px}
+.banner .em{font-size:2.4rem;letter-spacing:6px}
+input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:3px solid #d9ccff;font-size:1rem;outline:none}
+input[type=text]:focus{border-color:var(--p)}
+.btn{background:linear-gradient(90deg,var(--p),var(--pk));color:#fff;border:0;border-radius:16px;padding:14px 22px;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #4e34c4;transition:transform .1s;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #4e34c4}
+.btn.pulse{animation:pl 1.2s infinite}
+.btn.alt{background:#fff;color:var(--p);box-shadow:0 5px 0 #d9ccff;border:2px solid #d9ccff}
+@keyframes pl{50%{transform:scale(1.05)}}
+.err{color:#e0245e;font-weight:700;min-height:1.2em}
+footer{text-align:center;padding:12px;font-size:.8rem;opacity:.7}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;position:sticky;top:0;z-index:5;background:rgba(253,246,255,.92);backdrop-filter:blur(6px);padding:8px;border-radius:18px}
+.hb{background:#fff;border-radius:14px;padding:6px 10px;display:flex;flex-direction:column;gap:3px;font-size:.78rem;font-weight:700;min-width:0}
+.bar{height:12px;border-radius:9px;background:#ece6ff;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:9px;transition:width .4s,background .4s}
+#timer{font-size:1.3rem;font-variant-numeric:tabular-nums}
+#mute{border:0;background:#fff;border-radius:14px;font-size:1.3rem;cursor:pointer;min-height:44px}
+.scene{position:relative;width:100%;aspect-ratio:16/10;min-height:300px;border-radius:24px;overflow:hidden;background:linear-gradient(#9fd8ff 0%,#ffd6ec 38%,#c9f7dd 38%,#a6e8c4 100%);box-shadow:0 8px 0 rgba(0,0,0,.08);touch-action:manipulation;user-select:none}
+.scene:before{content:"";position:absolute;left:6%;right:6%;top:46%;bottom:6%;background:repeating-linear-gradient(45deg,#fff7 0 18px,#fff3 18px 36px);border-radius:40px}
+.dec{position:absolute;font-size:clamp(1.4rem,5vw,2.4rem)}
+.crew{position:absolute;transform:translate(-50%,-50%);text-align:center;cursor:pointer;border:0;background:none;font:inherit;display:flex;flex-direction:column;align-items:center}
+.crew .ch{font-size:clamp(2rem,8vw,3.6rem);animation:bob 1.6s infinite ease-in-out}
+.crew .bb{font-size:clamp(1.1rem,4vw,1.7rem);background:#fff;border-radius:50%;width:clamp(34px,8vw,46px);height:clamp(34px,8vw,46px);display:grid;place-items:center;box-shadow:0 0 0 4px var(--yl),0 0 18px var(--yl);animation:glow 1s infinite alternate}
+.crew .nm{font-size:.7rem;font-weight:800;background:#fff9;border-radius:8px;padding:1px 6px}
+.crew.dn .bb{box-shadow:0 0 0 4px var(--mt);background:#d6ffec}
+.crew.dn.bad .bb{box-shadow:0 0 0 4px #ff8a8a;background:#ffe3e3}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes glow{to{transform:scale(1.15)}}
+#pl{position:absolute;font-size:clamp(2rem,8vw,3.4rem);transform:translate(-50%,-50%);pointer-events:none;z-index:2;filter:drop-shadow(0 4px 3px #0003)}
+.modal{position:fixed;inset:0;background:rgba(42,35,71,.6);display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:20;overflow-y:auto}
+.modal.on{display:flex}
+.mc{width:100%;max-width:560px;margin:auto;animation:in .3s}
+.hint{background:#fff7d6;border-radius:12px;padding:8px 12px;font-size:.88rem;font-weight:600;margin:8px 0}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
+.big{font-size:clamp(2rem,9vw,3.2rem)}
+input[type=range]{width:100%;height:30px;accent-color:var(--p)}
+.zl{display:flex;justify-content:space-between;font-size:.75rem;font-weight:800;gap:4px}
+.stk{font-size:2rem;background:#fff;border:3px solid #d9ccff;border-radius:16px;padding:6px 14px;cursor:pointer}
+.stk.sel{border-color:var(--p);background:#efe9ff;transform:scale(1.1)}
+.track{position:relative;height:30px;background:#ece6ff;border-radius:16px;overflow:hidden;margin:10px 0}
+.zone{position:absolute;top:0;bottom:0;background:#2ee6a688}
+.mk{position:absolute;top:3px;width:24px;height:24px;border-radius:50%;background:var(--pk);transform:translateX(-50%)}
+.arena{position:relative;height:230px;background:linear-gradient(#ffe9d6,#ffd1d1);border-radius:18px;overflow:hidden;touch-action:manipulation}
+.sp{position:absolute;border:0;background:none;font-size:2rem;cursor:pointer;transform:translate(-50%,-50%);padding:6px}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tl{height:8px;border-radius:6px;background:#ece6ff;overflow:hidden}.tl i{display:block;height:100%;background:var(--pk);width:100%}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+.flash.go{animation:fl .9s}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.polaroid{background:#fff;padding:14px 14px 18px;border-radius:6px;box-shadow:0 14px 34px #0004;transform:rotate(-3deg);max-width:380px;margin:10px auto;width:100%;text-align:center}
+.photo{aspect-ratio:1;background:linear-gradient(#9fd8ff,#ffd6ec 50%,#a6e8c4 50%);border-radius:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;font-size:clamp(2rem,10vw,3.2rem);padding:10px}
+.cap{font-weight:800;margin-top:10px}
+.quote{text-align:center;font-style:italic;font-weight:600;border-left:5px solid var(--pk);padding:10px 14px;background:#fff;border-radius:12px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.bd{background:#efe9ff;border-radius:14px;padding:8px 12px;font-weight:800;font-size:.85rem}
+.bd.off{opacity:.35;filter:grayscale(1)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.stat div{background:#f5f1ff;border-radius:14px;padding:10px;text-align:center;font-size:.8rem}.stat b{display:block;font-size:1.3rem}
+.pos{background:linear-gradient(90deg,#d6ffec,#e6e0ff);border-radius:16px;padding:14px;font-weight:700}
+.it{border-radius:16px;padding:12px;margin-top:10px;background:#fff;border-left:6px solid var(--mt)}
+.it.x{border-left-color:var(--yl)}
+.it h3{font-size:1rem;margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+
+<section class="scr on" id="gate">
+  <div class="card banner"><div class="em">🧑‍🎤☕🎧</div><h1>Vibe Check: Crew Edition</h1></div>
+  <div class="card"><h2>Kenapa ini penting? 🤔</h2>
+    <p style="margin-top:8px">Rencana sekeren apa pun bisa gagal gara-gara satu chat nggak enak, satu orang yang diem sendirian, atau debat yang makin panas. Pemimpin sejati itu bukan yang ceramah, tapi yang peka baca suasana dan bikin semua orang ngerasa nyaman.</p></div>
+  <div class="card"><label for="nm"><b>Siapa nama panggilanmu?</b></label>
+    <div style="margin-top:8px"><input type="text" id="nm" maxlength="20" placeholder="Masukkan Nama Panggilanmu..." autocomplete="off"></div>
+    <div class="err" id="nerr"></div>
+    <button class="btn pulse" id="go" style="width:100%;margin-top:6px">Lanjut ➜</button></div>
+</section>
+
+<section class="scr" id="brief">
+  <div class="card"><h1 id="hi" style="font-size:clamp(1.5rem,6vw,2.4rem)"></h1>
+    <h2 style="margin-top:12px">🎯 Misi Utama</h2>
+    <p>Kamu ketua crew di Rooftop Cafe. Beresin 5 masalah komunikasi di tim sebelum waktu habis, dan jaga Vibe Meter tetap tinggi!</p>
+    <h2 style="margin-top:12px">📜 Aturan Main</h2>
+    <p>⏱️ 5 Misi, 3:00 menit countdown total<br>🕹️ Gerakkan avatarmu (WASD / panah / tap area) atau tap langsung bubble bercahaya<br>💖 Berhasil: +200 poin + bonus waktu, Vibe +15%<br>💥 Gagal / telat: Vibe -10%<br>🏅 Kumpulkan 4 badge keren</p>
+    <button class="btn pulse" id="start" style="width:100%;margin-top:14px">Gas! Mulai Misi Sekarang 🚀</button></div>
+</section>
+
+<section class="scr" id="game">
+  <div class="hud">
+    <div class="hb">Vibe <span id="vtx">😊 70%</span><div class="bar"><i id="vb"></i></div></div>
+    <div class="hb">Progres <span id="ptx">0%</span><div class="bar"><i id="pb" style="background:var(--p)"></i></div></div>
+    <div class="hb">Skor <span id="sc" style="font-size:1.1rem">0</span><span id="bdg">🏅 0/4</span></div>
+    <div class="hb">Waktu <span id="timer">03:00</span></div>
+    <button id="mute" aria-label="Mute">🔊</button>
+  </div>
+  <div class="scene" id="scene"><div id="pl">🧑‍🚀</div></div>
+  <div class="hint">💡 Tap bubble bercahaya di atas kepala crew, atau jalan ke arah mereka pakai WASD / panah / tap area.</div>
+</section>
+
+<section class="scr" id="fin" style="align-items:center">
+  <div class="polaroid"><div class="photo" id="ph"></div><div class="cap" id="cp"></div></div>
+  <div class="quote">"Pemimpin yang asyik bukan yang paling banyak ngomong, tapi yang paling peka bikin semua orang merasa didengar dan sefrekuensi."</div>
+  <button class="btn" id="tod" style="visibility:hidden">Lihat Hasil &amp; Evaluasi 📋</button>
+</section>
+
+<section class="scr" id="deb">
+  <div class="card"><h1 style="font-size:clamp(1.4rem,5vw,2.2rem)">Laporan Evaluasi 📋</h1>
+    <div class="stat" id="stat"></div>
+    <div class="badges" id="bgs"></div>
+    <div class="pos" id="pos" style="margin-top:12px"></div></div>
+  <div class="card"><h2>Detail 5 Misi</h2><div id="items"></div></div>
+  <button class="btn" id="again">Main Lagi untuk Tingkatkan Vibe 🔄</button>
+</section>
+
+<footer>Education &amp; Training Dept. © 2026</footer>
+
+<div class="modal" id="modal"><div class="card mc" id="mc"></div></div>
+<div class="flash" id="flash"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+
+/* ---------- AUDIO ---------- */
+let AC,bg,sg,muted=false,nT=0,stp=0,bt=null,nb=null;
+function initAudio(){
+  if(AC){if(AC.state==='suspended')AC.resume();return}
+  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  bg=AC.createGain();bg.gain.value=muted?0:.22;bg.connect(AC.destination);
+  sg=AC.createGain();sg.gain.value=muted?0:.5;sg.connect(AC.destination);
+  nb=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  nT=AC.currentTime+.1;bt=setInterval(sched,80);
+}
+function tone(f,t,d,ty,g,dest){const o=AC.createOscillator(),v=AC.createGain();o.type=ty;o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(dest);o.start(t);o.stop(t+d+.05)}
+function nz(t,d,g,dest,hp){const s=AC.createBufferSource(),v=AC.createGain(),f=AC.createBiquadFilter();s.buffer=nb;f.type='highpass';f.frequency.value=hp;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(v);v.connect(dest);s.start(t);s.stop(t+d)}
+const CH=[[220,261.6,329.6,392],[174.6,220,261.6,329.6],[261.6,329.6,392,493.9],[196,246.9,293.7,349.2]],PE=[440,523.3,587.3,659.3,784];
+function sched(){
+  while(nT<AC.currentTime+.3){
+    const s=stp%64,bar=Math.floor(s/16),k=s%16,t=nT;
+    if(k===0){CH[bar].forEach(f=>tone(f,t,2.4,'triangle',.07,bg));tone(CH[bar][0]/2,t,1.4,'sine',.2,bg)}
+    if(k===0||k===10)tone(60,t,.25,'sine',.5,bg);
+    if(k%2===0)nz(t,.05,.12,bg,7000);
+    if(k===8)nz(t,.12,.14,bg,2500);
+    if(Math.random()<.22&&k%2===0)tone(PE[Math.floor(Math.random()*5)],t,.4,'sine',.06,bg);
+    stp++;nT+=.2;
+  }
+}
+function sfx(n){
+  if(!AC||muted)return;const t=AC.currentTime;
+  if(n==='click')tone(660,t,.08,'square',.12,sg);
+  else if(n==='pop'){tone(400,t,.12,'sine',.3,sg);tone(800,t+.05,.1,'sine',.25,sg)}
+  else if(n==='win')[523.3,659.3,784,1046.5].forEach((f,i)=>tone(f,t+i*.09,.3,'triangle',.28,sg));
+  else if(n==='bad'){tone(120,t,.3,'sawtooth',.2,sg);tone(90,t+.1,.3,'sawtooth',.2,sg)}
+  else if(n==='tick')tone(1200,t,.04,'square',.08,sg);
+  else if(n==='shutter'){nz(t,.08,.6,sg,1500);nz(t+.1,.12,.5,sg,800)}
+}
+$('mute').onclick=()=>{initAudio();muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(AC){bg.gain.value=muted?0:.22;sg.gain.value=muted?0:.5}sfx('click')};
+
+/* ---------- STATE ---------- */
+let S;
+function reset(){S={name:'',score:0,vibe:70,time:180,res:{},run:false,tm:null,bd:[],left:0}}
+reset();
+const CREW=[
+ {e:'🧑‍🎤',n:'Rani',b:'!',x:16,y:30},{e:'🧑‍💻',n:'Dito',b:'⚡',x:80,y:26},
+ {e:'🧑‍🎨',n:'Sinta',b:'🌀',x:50,y:68},{e:'🧑‍🍳',n:'Bagas',b:'💬',x:17,y:74},{e:'🧑‍🚒',n:'Kirana',b:'🔥',x:84,y:70}];
+const FB=[
+ ['Mantap! Kamu pilih nada hangat dan stiker yang pas. Pesan singkat seperti "oke." mudah dibaca ketus. Nada, emoji, dan kata yang ramah menghindarkan salah paham.','Nada kamu belum pas. Saat chat ambigu, pakai kata yang hangat, jelaskan maksudmu, dan tambah sinyal empati. Jangan balas dengan ketus atau datar.'],
+ ['Keren! Kamu mengajak lewat minat bersama (basket, gaming, musik). Inklusivitas dimulai dari inisiatif kecil, tanpa menyorot atau memaksa orangnya.','Momen ajakannya belum pas. Ingat: ajak orang yang menyendiri dengan sabar dan tepat waktu, pakai topik yang ia suka, lalu beri ruang untuk ikut.'],
+ ['Pas! Kamu menahan tanpa meledak dan melepas di zona hijau. Mendengarkan aktif berarti mengatur giliran bicara supaya semua dapat porsi yang adil.','Tekanannya terlalu besar atau terlambat. Dalam diskusi, atur ritme lebih awal: beri jeda, sebut giliran orang lain, dan rangkum ucapan si dominan dengan sopan.'],
+ ['Sip! Kamu membagi tugas ke posisi yang tepat dengan cepat. Arahan jelas berarti siapa, mengerjakan apa, di mana. Itu mengurangi kekacauan.','Pembagian tugas masih berantakan. Beri arahan spesifik (siapa, tugas, lokasi) dan cocokkan dengan keahlian. Hindari menyuruh tanpa kejelasan.'],
+ ['Hebat! Kamu menetralkan "percikan" dan menurunkan suhu dengan napas tenang. De-eskalasi: akui perasaan, turunkan nada, baru cari solusi bersama.','Suasana keburu panas. Saat konflik, jeda dulu, akui emosi kedua pihak ("aku paham kamu kesal"), dan fokus ke tujuan bersama, bukan menang debat.']];
+const TT=['Teman Baper karena Chat Ambigu','Anggota Menyendiri di Pojok','Teman Terlalu Bersemangat Memotong','Rencana Nongkrong Kacau Balau','Debat Panas Keputusan Akhir'];
+const HT=['Geser Tone Slider ke "Santai & Hangat", pilih stiker yang cocok, lalu kirim.','Tap tombol saat bulatan pink masuk zona hijau. Butuh 3 tepat sebelum 3 meleset.','TAHAN tombol untuk menyerap gelembung. Lepas saat tekanan di zona hijau (60–85%), jangan sampai meledak!','Tap crew yang bawa barang, lalu tap stasiun yang cocok. Salah 3x = tabrakan!','Tap percikan 💢 untuk menetralkan. TAHAN tombol Napas Tenang untuk mendinginkan suhu ke zona hijau.'];
+const LIM=[20,20,20,22,24];
+let mA=null,mFn=[],mT=0,lts=0;
+
+/* ---------- FLOW ---------- */
+$('go').onclick=()=>{initAudio();const v=$('nm').value.trim();if(v.length<2){$('nerr').textContent='Isi nama panggilanmu dulu ya (min. 2 huruf) 😊';sfx('bad');return}
+  $('nerr').textContent='';S.name=v;$('hi').textContent='Halo, '+v+'! 👋';sfx('click');show('brief')};
+$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('start').onclick=()=>{initAudio();sfx('pop');buildHub();show('game');S.run=true;hud();S.tm=setInterval(tick,1000)};
+
+function tick(){
+  if(!S.run)return;S.time--;if(S.time<=10&&S.time>0)sfx('tick');
+  hud();if(S.time<=0)finale();
+}
+function hud(){
+  const m=Math.floor(S.time/60),s=S.time%60;$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  $('timer').style.color=S.time<=30?'#e0245e':'';
+  const v=S.vibe;$('vb').style.width=v+'%';$('vb').style.background=v>=70?'var(--mt)':v>=40?'var(--yl)':'#ff6b6b';
+  $('vtx').textContent=(v>=85?'🤩':v>=65?'😊':v>=40?'😐':'😟')+' '+v+'%';
+  const dn=Object.keys(S.res).length;$('pb').style.width=dn*20+'%';$('ptx').textContent=dn*20+'%';
+  $('sc').textContent=S.score;$('bdg').textContent='🏅 '+S.bd.length+'/4';
+}
+function badges(final){
+  const r=S.res,add=n=>{if(!S.bd.includes(n))S.bd.push(n)};
+  if(Object.keys(r).length>=1)add('Vibe Starter');
+  if(r[0]&&r[1]&&r[2])add('Empathy Champ');
+  if(r[3]&&r[4])add('Master Facilitator');
+  if(final&&S.score>=800&&S.vibe>=85)add('Ultimate Crew Leader');
+}
+
+/* ---------- HUB ---------- */
+let px=50,py=50,tx=50,ty=50,keys={},hubRaf=0;
+function buildHub(){
+  const sc=$('scene');sc.querySelectorAll('.crew,.dec').forEach(n=>n.remove());
+  ['🌴','🪴','☕','🎵'].forEach((e,i)=>{const d=document.createElement('div');d.className='dec';d.textContent=e;d.style.left=[3,92,44,70][i]+'%';d.style.top=[8,45,10,92][i]+'%';sc.appendChild(d)});
+  CREW.forEach((c,i)=>{const b=document.createElement('button');b.className='crew';b.id='cr'+i;b.style.left=c.x+'%';b.style.top=c.y+'%';
+    b.innerHTML='<span class="bb">'+c.b+'</span><span class="ch">'+c.e+'</span><span class="nm">'+c.n+'</span>';
+    b.onclick=e=>{e.stopPropagation();initAudio();sfx('click');openM(i)};sc.appendChild(b)});
+  px=50;py=50;tx=50;ty=50;cancelAnimationFrame(hubRaf);hubRaf=requestAnimationFrame(hubLoop);
+}
+$('scene').addEventListener('pointerdown',e=>{const r=$('scene').getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width*100,4,96);ty=clamp((e.clientY-r.top)/r.height*100,12,92);initAudio()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if('wasd'.includes(k)&&k.length===1||k.startsWith('arrow')){keys[k]=1;if(k.startsWith('arrow'))e.preventDefault()}});
+addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()]});
+function hubLoop(){
+  if(!$('game').classList.contains('on')){hubRaf=requestAnimationFrame(hubLoop);return}
+  const sp=.6;let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  if(dx||dy){tx=clamp(px+dx*6,4,96);ty=clamp(py+dy*6,12,92)}
+  px+=(tx-px)*sp*.12;py+=(ty-py)*sp*.12;
+  const pl=$('pl');pl.style.left=px+'%';pl.style.top=py+'%';
+  if(mA===null&&S.run)CREW.forEach((c,i)=>{if(S.res[i]===undefined&&Math.hypot((c.x-px),(c.y-py)*.62)<8){openM(i)}});
+  hubRaf=requestAnimationFrame(hubLoop);
+}
+
+/* ---------- MISSION ENGINE ---------- */
+function openM(i){
+  if(!S.run||mA!==null||S.res[i]!==undefined)return;
+  mA=i;mT=0;mFn=[];lts=performance.now();sfx('pop');
+  $('mc').innerHTML='<h2>Misi '+(i+1)+': '+TT[i]+'</h2><div class="tl"><i id="tl"></i></div><div class="hint">💡 '+HT[i]+'</div><div id="area"></div>';
+  $('modal').classList.add('on');M[i]($('area'),endM);
+  requestAnimationFrame(mLoop);
+}
+function mLoop(ts){
+  if(mA===null)return;const dt=Math.min(.05,(ts-lts)/1000||0);lts=ts;mT+=dt;
+  const t=$('tl');if(t)t.style.width=Math.max(0,100-mT/LIM[mA]*100)+'%';
+  mFn.slice().forEach(f=>f(dt));if(mA===null)return;
+  if(mT>=LIM[mA]){endM(false);return}requestAnimationFrame(mLoop);
+}
+function endM(ok){
+  if(mA===null)return;const i=mA;mA=null;mFn=[];
+  let bonus=0;
+  if(ok){bonus=Math.round(Math.max(0,LIM[i]-mT)/LIM[i]*100);S.score+=200+bonus;S.vibe=clamp(S.vibe+15,0,100);sfx('win')}
+  else{S.vibe=clamp(S.vibe-10,0,100);sfx('bad')}
+  S.res[i]=ok;badges(false);hud();
+  const c=$('cr'+i);if(c){c.classList.add('dn');if(!ok)c.classList.add('bad');c.querySelector('.bb').textContent=ok?'✅':'⚠️'}
+  $('mc').innerHTML='<div style="text-align:center"><div class="big">'+(ok?'🎉':'😅')+'</div><h2>'+(ok?'Berhasil! +'+(200+bonus)+' poin':'Belum berhasil')+'</h2><p style="margin:8px 0">'+(ok?'Vibe +15% 💖':'Vibe -10% 💥')+'</p><div class="hint">'+FB[i][ok?0:1]+'</div><button class="btn" id="nx">'+(Object.keys(S.res).length>=5?'Lihat Foto Crew 📸':'Lanjut ➜')+'</button></div>';
+  $('nx').onclick=()=>{sfx('click');$('modal').classList.remove('on');if(Object.keys(S.res).length>=5)finale()};
+}
+const M=[];
+
+/* M1 Tone */
+M[0]=(a,end)=>{
+  a.innerHTML='<div class="row big"><span>😤</span><span>⛈️</span><span>😔</span></div><p style="text-align:center"><b>Chat dari temanmu: "oke."</b> 😶 Balas pakai nada apa?</p><input type="range" id="sl" min="0" max="100" value="8" aria-label="Tone Slider"><div class="zl"><span>😠 Ketus</span><span>😐 Kaku</span><span>🤗 Santai &amp; Hangat</span></div><div class="row" id="stk"></div><div class="err" id="m1e"></div><button class="btn" id="snd" style="width:100%">Kirim 📨</button>';
+  let pick=null;shuf(['🤗','😒','😐']).forEach(s=>{const b=document.createElement('button');b.className='stk';b.textContent=s;b.onclick=()=>{pick=s;sfx('click');[...$('stk').children].forEach(x=>x.classList.toggle('sel',x===b))};$('stk').appendChild(b)});
+  $('snd').onclick=()=>{const v=+$('sl').value;if(v>=70&&pick==='🤗')end(true);else{sfx('bad');$('m1e').textContent=v<70?'Nadanya belum cukup hangat 🥶':'Stikernya belum cocok 🤔';a.classList.add('shake');setTimeout(()=>a.classList.remove('shake'),300)}};
+};
+/* M2 Rhythm */
+M[1]=(a,end)=>{
+  a.innerHTML='<div class="row big" id="m2c"><span>🧍</span><span id="aura">🌫️</span></div><div class="track"><div class="zone" style="left:38%;width:24%"></div><div class="mk" id="mk"></div></div><div class="row big" id="ics"><span style="opacity:.25">🏀</span><span style="opacity:.25">🎮</span><span style="opacity:.25">🎵</span></div><div class="err" id="m2e">Meleset: 0/3</div><button class="btn" id="toss" style="width:100%">Toss! 🎯</button>';
+  let t=0,hit=0,miss=0,pos=50;mFn.push(dt=>{t+=dt;pos=50+50*Math.sin(t*3.4);$('mk').style.left=pos+'%'});
+  $('toss').onclick=()=>{if(Math.abs(pos-50)<=12){$('ics').children[hit].style.opacity=1;hit++;$('aura').style.opacity=1-hit/3;sfx('pop');if(hit>=3){$('aura').textContent='✨';end(true)}}else{miss++;sfx('bad');$('m2e').textContent='Meleset: '+miss+'/3';if(miss>=3)end(false)}};
+};
+/* M3 Hold */
+M[2]=(a,end)=>{
+  a.innerHTML='<div class="row"><span style="font-size:1.8rem">🧑‍🤝‍🧑</span><span id="bub" style="font-size:5rem;transition:font-size .1s">💬</span></div><div class="track"><div class="zone" style="left:60%;width:25%"></div><div class="mk" id="pm" style="left:0"></div></div><div class="err" id="m3e">Tekanan: 0%</div><button class="btn" id="hold" style="width:100%;user-select:none;touch-action:none">Tahan untuk Serap 🫳</button>';
+  let p=0,h=false,done=false;
+  const rel=()=>{if(!h||done)return;h=false;if(p>=60&&p<=85){done=true;end(true)}else if(p>0){sfx('bad');$('m3e').textContent='Belum pas, coba lagi! 🔁';p=0}};
+  const b=$('hold');b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();h=true;sfx('click')});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,rel));
+  mFn.push(dt=>{if(done)return;if(h){p+=32*dt;if(p>=100){done=true;$('bub').textContent='💥';end(false);return}}
+    $('pm').style.left=clamp(p,0,100)+'%';$('bub').style.fontSize=(5-p/100*2.4)+'rem';if(h)$('m3e').textContent='Tekanan: '+Math.round(p)+'%'});
+};
+/* M4 Sort */
+M[3]=(a,end)=>{
+  const items=shuf([['🎸',0],['🍳',1],['📷',2],['🎤',0],['🥘',1]]);const ST=['🎶 Music Corner','🍴 Kitchen','📸 Photo Booth'];
+  a.innerHTML='<div class="row" id="cw"></div><div class="row" id="stn"></div><div class="err" id="m4e">Tabrakan: 0/3</div>';
+  let sel=null,mis=0,left=5;
+  items.forEach((it,k)=>{const b=document.createElement('button');b.className='stk';b.style.animation='bob '+(1+k*.15)+'s infinite';b.innerHTML='🧑 '+it[0];b.onclick=()=>{sel=k;sfx('click');[...$('cw').children].forEach((x,j)=>x.classList.toggle('sel',j===k))};$('cw').appendChild(b)});
+  ST.forEach((s,k)=>{const b=document.createElement('button');b.className='btn alt';b.textContent=s;b.onclick=()=>{
+    if(sel===null){sfx('bad');return}
+    if(items[sel][1]===k){const el=$('cw').children[sel];el.style.visibility='hidden';el.disabled=true;items[sel][1]=-1;sel=null;left--;sfx('pop');if(!left)end(true)}
+    else{mis++;sfx('bad');$('m4e').textContent='Tabrakan: '+mis+'/3';a.classList.add('shake');setTimeout(()=>a.classList.remove('shake'),300);if(mis>=3)end(false)}};$('stn').appendChild(b)});
+};
+/* M5 Calm */
+M[4]=(a,end)=>{
+  a.innerHTML='<div class="row"><b>🌡️ Suhu Ruangan</b></div><div class="bar" style="height:18px"><i id="tp"></i></div><div class="zl"><span>Hijau ≤20%</span><span id="tpt"></span></div><div class="arena" id="ar"><div style="position:absolute;left:4px;top:42%;font-size:2.4rem">😤</div><div style="position:absolute;right:4px;top:42%;font-size:2.4rem">😠</div></div><button class="btn" id="cal" style="width:100%;margin-top:10px;user-select:none;touch-action:none">Tahan: Napas Tenang 🌬️</button>';
+  let temp=55,h=false,sp=0,fin=false;const list=[];
+  const b=$('cal');b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();h=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>h=false));
+  mFn.push(dt=>{if(fin)return;
+    sp-=dt;if(sp<=0){sp=.75;const L=Math.random()<.5,e=document.createElement('button');e.className='sp';e.textContent=Math.random()<.5?'💢':'😤';e.style.top=(15+Math.random()*70)+'%';const o={e,x:L?8:92,d:L?1:-1};e.style.left=o.x+'%';
+      e.onpointerdown=ev=>{ev.preventDefault();sfx('pop');temp-=3;e.remove();list.splice(list.indexOf(o),1)};$('ar').appendChild(e);list.push(o)}
+    list.slice().forEach(o=>{o.x+=o.d*20*dt;o.e.style.left=o.x+'%';if((o.d>0&&o.x>=50)||(o.d<0&&o.x<=50)){temp+=9;sfx('bad');o.e.remove();list.splice(list.indexOf(o),1)}});
+    if(h)temp-=15*dt;temp=clamp(temp,0,100);const t=$('tp');t.style.width=temp+'%';t.style.background=temp<=20?'var(--mt)':temp<60?'var(--yl)':'#ff5c5c';$('tpt').textContent=Math.round(temp)+'°';
+    if(temp>=100){fin=true;end(false)}else if(temp<=20&&mT>=5){fin=true;end(true)}});
+};
+
+/* ---------- FINALE ---------- */
+function finale(){
+  if(!S.run)return;S.run=false;clearInterval(S.tm);
+  if(mA!==null){const i=mA;mA=null;mFn=[];S.res[i]=false;$('modal').classList.remove('on')}
+  for(let i=0;i<5;i++)if(S.res[i]===undefined)S.res[i]=false;
+  badges(true);$('modal').classList.remove('on');
+  const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');sfx('shutter');
+  $('ph').innerHTML=CREW.map(c=>'<span>'+c.e+'</span>').join('')+'<span>🧑‍🚀</span>';
+  $('cp').innerHTML='📸 '+esc(S.name)+' &amp; Crew<br>Vibe '+S.vibe+'% · Skor '+S.score;
+  $('tod').style.visibility='hidden';show('fin');
+  setTimeout(()=>{$('tod').style.visibility='visible'},3000);
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('tod').onclick=()=>{sfx('click');buildDebrief();show('deb')};
+
+function buildDebrief(){
+  const ok=Object.values(S.res).filter(Boolean).length,m=Math.floor(S.time/60),s=S.time%60;
+  $('stat').innerHTML=[['👤',esc(S.name)],['⭐ Skor',S.score],['💖 Vibe',S.vibe+'%'],['⏱️ Sisa Waktu',String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')]].map(x=>'<div>'+x[0]+'<b>'+x[1]+'</b></div>').join('');
+  $('bgs').innerHTML=['Vibe Starter','Empathy Champ','Master Facilitator','Ultimate Crew Leader'].map(n=>'<span class="bd '+(S.bd.includes(n)?'':'off')+'">🏅 '+n+'</span>').join('');
+  const tier=ok===5?['🌟 Legendary Crew Leader!','Kamu jago banget baca situasi dan bikin semua orang nyaman. Pertahankan dan bagikan caramu ke tim!']:ok>=3?['🔥 Solid Facilitator!','Insting komunikasimu sudah kuat. Poles lagi di misi yang masih ⚠️ dan kamu bakal jadi legend.']:ok>=1?['🌱 Rising Coordinator!','Awal yang keren! Kamu sudah punya dasar. Baca feedback di bawah, lalu coba lagi buat naikin vibe.']:['🚀 Rookie Coordinator!','Semua pemimpin hebat mulai dari sini. Pelajari tips di bawah dan coba lagi, pasti naik level!'];
+  $('pos').innerHTML='<div style="font-size:1.2rem">'+tier[0]+'</div>'+tier[1];
+  $('items').innerHTML=TT.map((t,i)=>{const r=S.res[i];return '<div class="it '+(r?'':'x')+'"><h3>'+(r?'✅ Berhasil':'⚠️ Perlu Latihan')+' · Misi '+(i+1)+': '+t+'</h3><p>'+FB[i][r?0:1]+'</p></div>'}).join('');
+}
+$('again').onclick=()=>{
+  clearInterval(S.tm);cancelAnimationFrame(hubRaf);mA=null;mFn=[];$('modal').classList.remove('on');
+  const n=S.name;reset();S.name=n;sfx('click');buildHub();hud();show('game');S.run=true;S.tm=setInterval(tick,1000);
+};
+</script></body></html>
