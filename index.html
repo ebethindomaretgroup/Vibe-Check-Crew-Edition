@@ -315,6 +315,8 @@ function finale(){
   if(mA!==null){const i=mA;mA=null;mFn=[];S.res[i]=false;$('modal').classList.remove('on')}
   for(let i=0;i<5;i++)if(S.res[i]===undefined)S.res[i]=false;
   badges(true);$('modal').classList.remove('on');
+  // Kirim sinyal selesai + nilai (0-100) ke halaman SCORM
+  window.parent.postMessage({jenis:'GAME_SELESAI',nilai:Object.values(S.res).filter(Boolean).length*20},'*');
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');sfx('shutter');
   $('ph').innerHTML=CREW.map(c=>'<span>'+c.e+'</span>').join('')+'<span>🧑‍🚀</span>';
   $('cp').innerHTML='📸 '+esc(S.name)+' &amp; Crew<br>Vibe '+S.vibe+'% · Skor '+S.score;
